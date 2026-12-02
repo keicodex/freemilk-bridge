@@ -134,6 +134,13 @@ FIREBASE_AUTH_DOMAIN = "milq-mobile.firebaseapp.com"
 # account backend serves the cookie-authenticated /account/api/*
 # surface. Paths are assembled dynamically in the client, so the live
 # login pass resolves the real one from this list.
+#
+# NOTE (issue #1, confirmed in the field): these probes are diagnostic
+# only. Every candidate 404s, and /account/api/summary demands an
+# "account session" that a Firebase Bearer token does not create --
+# profile issuance is gated behind the app-born enrolment exchange
+# (see the README "Reality check"). The supported feed for this bridge
+# is a captured app session via capture_ingest.py.
 DEFAULT_CANDIDATES = [
     ("GET", "/account/api/models"),
     ("GET", "/account/api/hosted-models"),
@@ -198,9 +205,17 @@ def milq_section(data, create=False):
 # HTTP
 # --------------------------------------------------------------------------
 
+# urllib's default User-Agent is banned by the Cloudflare edge in front
+# of the Milq hosts (Error 1010: browser_signature_banned), so every
+# request from http_request carries a browser UA. Found by @milala02
+# (issue #1) -- thank you.
+BROWSER_UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+
+
 def http_request(method, url, headers=None, body=None, timeout=20):
     payload = None
-    hdrs = {"Accept": "application/json"}
+    hdrs = {"Accept": "application/json", "User-Agent": BROWSER_UA}
     if headers:
         hdrs.update(headers)
     if body is not None:
