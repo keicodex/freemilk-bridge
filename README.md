@@ -335,6 +335,8 @@ python3 tests/sync_selftest.py   # sync-9router idempotency + lifecycle (11 chec
 | `tests/` | mock upstream, fake Milq, mock panel + self-tests |
 | `docs/assets/` | logo + feature icons (self-contained SVGs) |
 
+*This project was made using [REA Bridge](https://github.com/keicodex/rea-bridge).*
+
 ## License
 
 MIT — see `LICENSE`.
